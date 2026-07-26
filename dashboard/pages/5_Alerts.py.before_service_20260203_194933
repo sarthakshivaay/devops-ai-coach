@@ -1,0 +1,322 @@
+"""
+Enhanced Alerts Dashboard - Professional Alert Management
+Features: Visual severity indicators, action buttons, statistics, timeline
+"""
+
+import streamlit as st
+from datetime import datetime, timedelta
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.session_handler import require_login
+from utils.ui_helpers import render_user_header
+
+# Page config
+st.set_page_config(page_title="Alerts Dashboard", page_icon="🚨", layout="wide")
+
+# Authentication
+require_login()
+render_user_header()
+
+# Severity configuration with colors and icons
+SEVERITY_CONFIG = {
+    'critical': {'color': '#dc2626', 'bg': '#fee2e2', 'icon': '🔴', 'label': 'CRITICAL'},
+    'high': {'color': '#ea580c', 'bg': '#fed7aa', 'icon': '🟠', 'label': 'HIGH'},
+    'medium': {'color': '#d97706', 'bg': '#fef3c7', 'icon': '🟡', 'label': 'MEDIUM'},
+    'low': {'color': '#16a34a', 'bg': '#dcfce7', 'icon': '🟢', 'label': 'LOW'},
+    'info': {'color': '#2563eb', 'bg': '#dbeafe', 'icon': '🔵', 'label': 'INFO'}
+}
+
+# Status configuration
+STATUS_CONFIG = {
+    'active': {'color': '#dc2626', 'bg': '#fee2e2', 'label': 'Active'},
+    'acknowledged': {'color': '#d97706', 'bg': '#fef3c7', 'label': 'Acknowledged'},
+    'resolved': {'color': '#16a34a', 'bg': '#dcfce7', 'label': 'Resolved'},
+    'snoozed': {'color': '#6b7280', 'bg': '#f3f4f6', 'label': 'Snoozed'}
+}
+
+st.title("🚨 Alerts Dashboard")
+st.markdown("*Real-time alert monitoring and management*")
+
+# Fetch all alerts for statistics
+stats_query = """
+    SELECT 
+        COUNT(*) as total,
+        SUM(CASE WHEN severity = 'critical' THEN 1 ELSE 0 END) as critical,
+        SUM(CASE WHEN severity = 'high' THEN 1 ELSE 0 END) as high,
+        SUM(CASE WHEN severity = 'medium' THEN 1 ELSE 0 END) as medium,
+        SUM(CASE WHEN severity = 'low' THEN 1 ELSE 0 END) as low,
+        SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count
+    FROM alerts
+"""
+
+stats_result = safe_db_query(stats_query, error_msg="Failed to load alert statistics")
+
+if stats_result and len(stats_result) > 0:
+    stats = stats_result[0]
+    
+    # Statistics Cards
+    st.markdown("### 📊 Alert Statistics")
+    
+    col1, col2, col3, col4, col5 = st.columns(5)
+    
+    with col1:
+        st.markdown(f"""
+        <div style='background: {SEVERITY_CONFIG['critical']['bg']}; padding: 20px; border-radius: 10px; text-align: center;'>
+            <div style='font-size: 36px;'>{SEVERITY_CONFIG['critical']['icon']}</div>
+            <div style='font-size: 32px; font-weight: bold; color: {SEVERITY_CONFIG['critical']['color']};'>{stats.get('critical', 0)}</div>
+            <div style='color: #6b7280; font-size: 14px;'>Critical</div>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+        <div style='background: {SEVERITY_CONFIG['high']['bg']}; padding: 20px; border-radius: 10px; text-align: center;'>
+            <div style='font-size: 36px;'>{SEVERITY_CONFIG['high']['icon']}</div>
+            <div style='font-size: 32px; font-weight: bold; color: {SEVERITY_CONFIG['high']['color']};'>{stats.get('high', 0)}</div>
+            <div style='color: #6b7280; font-size: 14px;'>High</div>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        st.markdown(f"""
+        <div style='background: {SEVERITY_CONFIG['medium']['bg']}; padding: 20px; border-radius: 10px; text-align: center;'>
+            <div style='font-size: 36px;'>{SEVERITY_CONFIG['medium']['icon']}</div>
+            <div style='font-size: 32px; font-weight: bold; color: {SEVERITY_CONFIG['medium']['color']};'>{stats.get('medium', 0)}</div>
+            <div style='color: #6b7280; font-size: 14px;'>Medium</div>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col4:
+        st.markdown(f"""
+        <div style='background: {SEVERITY_CONFIG['low']['bg']}; padding: 20px; border-radius: 10px; text-align: center;'>
+            <div style='font-size: 36px;'>{SEVERITY_CONFIG['low']['icon']}</div>
+            <div style='font-size: 32px; font-weight: bold; color: {SEVERITY_CONFIG['low']['color']};'>{stats.get('low', 0)}</div>
+            <div style='color: #6b7280; font-size: 14px;'>Low</div>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col5:
+        st.markdown(f"""
+        <div style='background: #f0f9ff; padding: 20px; border-radius: 10px; text-align: center;'>
+            <div style='font-size: 36px;'>🔔</div>
+            <div style='font-size: 32px; font-weight: bold; color: #2563eb;'>{stats.get('active_count', 0)}</div>
+            <div style='color: #6b7280; font-size: 14px;'>Active</div>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+
+# Filters
+st.markdown("### 🔍 Filters")
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+with col1:
+    severity_filter = st.selectbox(
+        "Severity",
+        options=["All", "Critical", "High", "Medium", "Low"],
+        key="severity_filter"
+    )
+
+with col2:
+    status_filter = st.selectbox(
+        "Status",
+        options=["All", "Active", "Acknowledged", "Resolved"],
+        key="status_filter"
+    )
+
+with col3:
+    # Get unique devices
+    devices_query = "SELECT DISTINCT device_name FROM devices WHERE is_active = true"
+    devices_result = safe_db_query(devices_query)
+    devices = ["All"] + [d['device_name'] for d in (devices_result or [])]
+    device_filter = st.selectbox("Device", options=devices, key="device_filter")
+
+with col4:
+    time_range = st.selectbox(
+        "Time Range",
+        options=["Last Hour", "Last 24 Hours", "Last 7 Days", "All Time"],
+        key="time_filter"
+    )
+
+with col5:
+    search_term = st.text_input("🔎 Search", placeholder="Search alerts...", key="search_filter")
+
+# Auto-refresh
+auto_refresh = st.checkbox("🔄 Auto-refresh (10s)", value=False)
+if auto_refresh:
+    st.rerun()
+
+st.markdown("---")
+
+# Build query with filters
+query = """
+    SELECT 
+        a.alert_id,
+        a.device_id,
+        d.device_name,
+        a.severity,
+        a.status,
+        a.alert_type,
+        a.alert_message,
+        a.created_at,
+        a.updated_at,
+        a.acknowledged_at,
+        a.acknowledged_by
+    FROM alerts a
+    LEFT JOIN devices d ON a.device_id = d.device_id
+    WHERE 1=1
+"""
+
+params = []
+
+# Apply filters
+if severity_filter != "All":
+    query += " AND a.severity = %s"
+    params.append(severity_filter.lower())
+
+if status_filter != "All":
+    query += " AND a.status = %s"
+    params.append(status_filter.lower())
+
+if device_filter != "All":
+    query += " AND d.device_name = %s"
+    params.append(device_filter)
+
+# Time range filter
+time_map = {
+    "Last Hour": timedelta(hours=1),
+    "Last 24 Hours": timedelta(days=1),
+    "Last 7 Days": timedelta(days=7)
+}
+
+if time_range in time_map:
+    query += " AND a.created_at >= %s"
+    params.append(datetime.now() - time_map[time_range])
+
+# Search filter
+if search_term:
+    query += " AND (a.alert_message ILIKE %s OR a.alert_type ILIKE %s)"
+    search_pattern = f"%{search_term}%"
+    params.append(search_pattern)
+    params.append(search_pattern)
+
+query += " ORDER BY a.created_at DESC LIMIT 50"
+
+# Fetch alerts
+alerts_result = safe_db_query(query, tuple(params) if params else None, error_msg="Failed to load alerts")
+
+if alerts_result and len(alerts_result) > 0:
+    st.markdown(f"### 📋 Alerts ({len(alerts_result)})")
+    
+    # Display alerts as cards
+    for alert in alerts_result:
+        severity = alert.get('severity', 'info')
+        status = alert.get('status', 'active')
+        config = SEVERITY_CONFIG.get(severity, SEVERITY_CONFIG['info'])
+        status_cfg = STATUS_CONFIG.get(status, STATUS_CONFIG['active'])
+        
+        # Time ago calculation
+        created_at = alert.get('created_at')
+        if isinstance(created_at, datetime):
+            time_diff = datetime.now() - created_at
+            if time_diff.seconds < 60:
+                time_ago = "just now"
+            elif time_diff.seconds < 3600:
+                time_ago = f"{time_diff.seconds // 60} mins ago"
+            elif time_diff.seconds < 86400:
+                time_ago = f"{time_diff.seconds // 3600} hours ago"
+            else:
+                time_ago = f"{time_diff.days} days ago"
+        else:
+            time_ago = "unknown"
+        
+        # Alert card
+        with st.container():
+            st.markdown(f"""
+            <div style='
+                background: white;
+                border-left: 5px solid {config['color']};
+                padding: 20px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            '>
+                <div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;'>
+                    <div>
+                        <span style='font-size: 20px;'>{config['icon']}</span>
+                        <span style='
+                            background: {config['bg']};
+                            color: {config['color']};
+                            padding: 4px 12px;
+                            border-radius: 12px;
+                            font-size: 12px;
+                            font-weight: bold;
+                            margin-left: 10px;
+                        '>{config['label']}</span>
+                        <span style='
+                            background: {status_cfg['bg']};
+                            color: {status_cfg['color']};
+                            padding: 4px 12px;
+                            border-radius: 12px;
+                            font-size: 12px;
+                            margin-left: 10px;
+                        '>{status_cfg['label']}</span>
+                    </div>
+                    <div style='color: #6b7280; font-size: 14px;'>{time_ago}</div>
+                </div>
+                
+                <div style='font-size: 16px; font-weight: 500; color: #111827; margin-bottom: 10px;'>
+                    {alert.get('alert_message', 'No message')}
+                </div>
+                
+                <div style='color: #6b7280; font-size: 14px;'>
+                    📱 Device: <strong>{alert.get('device_name', 'Unknown')}</strong> 
+                    | 🏷️ Type: <strong>{alert.get('alert_type', 'Unknown')}</strong>
+                    | 🆔 ID: <strong>#{alert.get('alert_id', 'N/A')}</strong>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # Action buttons
+            col1, col2, col3, col4 = st.columns([1, 1, 1, 6])
+            
+            with col1:
+                if st.button("✅ Ack", key=f"ack_{alert['alert_id']}"):
+                    # TODO: Implement acknowledge logic
+                    st.success("Alert acknowledged!")
+                    st.rerun()
+            
+            with col2:
+                if st.button("✔️ Resolve", key=f"resolve_{alert['alert_id']}"):
+                    # TODO: Implement resolve logic
+                    st.success("Alert resolved!")
+                    st.rerun()
+            
+            with col3:
+                if st.button("📝 Details", key=f"details_{alert['alert_id']}"):
+                    # TODO: Show modal with full alert details
+                    st.info("Alert details modal - Coming soon!")
+            
+            st.markdown("<br>", unsafe_allow_html=True)
+
+else:
+    st.info("🔍 No alerts found matching the selected filters.")
+    st.markdown("Try adjusting your filter criteria or check back later.")
+
+# Footer actions
+st.markdown("---")
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    if st.button("📊 View Analytics"):
+        st.info("Alert analytics dashboard - Coming in Phase 2!")
+
+with col2:
+    if st.button("📤 Export Alerts"):
+        st.info("Export functionality - Coming in Phase 2!")
+
+with col3:
+    if st.button("⚙️ Manage Rules"):
+        st.info("Alert rules management - Coming in Phase 2!")
+

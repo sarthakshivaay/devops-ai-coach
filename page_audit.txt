@@ -1,0 +1,635 @@
+🔍 COMPLETE PAGE AUDIT
+======================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 0_Login.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Login Page - PostgreSQL Authentication
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.session_handler import initialize_session, set_login, is_logged_in, logout
+from utils.user_manager import UserManager
+
+# Configure page
+st.set_page_config(page_title="Login", page_icon="🔑", layout="centered")
+
+# Initialize session FIRST
+initialize_session()
+
+# If already logged in, show options
+if is_logged_in():
+    st.success(f"✅ Already logged in as {st.session_state.get('username')} ({st.session_state.get('user_role')})")
+    
+    st.write("---")
+    
+    col1, col2 = st.columns(2)
+    
+
+Total lines:       81
+
+Issues check:
+
+✅ Has require_login:
+  ❌ MISSING require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 0_Setup.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+from sqlalchemy import text
+
+from config.database import engine
+from auth.decorators import roles_required, login_required
+from utils.ui_helpers import render_user_header
+
+st.set_page_config(page_title="Setup Wizard - DevOps AI Coach", page_icon="🧙", layout="centered")
+
+# ⚠️ SECURITY: Authentication required - Only admins can setup system
+login_required()
+roles_required(['admin'])()
+
+# UI: Render user header for consistency
+render_user_header()
+
+
+def is_setup_complete():
+    with engine.connect() as conn:
+        res = conn.execute(
+            text("SELECT COUNT(*) FROM system_settings WHERE setting_key = 'system_name'")
+        ).scalar()
+        return res and res > 0
+
+
+def save_setting(key: str, value: str, setting_type: str = "string", description: str = ""):
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+
+Total lines:      102
+
+Issues check:
+5:from auth.decorators import roles_required, login_required
+  ❌ Has old auth import
+
+✅ Has require_login:
+  ❌ MISSING require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 1_overview.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Overview Dashboard - Main metrics view
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.session_handler import require_login
+from utils.db_postgres import db
+
+# Page config FIRST
+st.set_page_config(page_title="Overview", page_icon="📊", layout="wide")
+
+# Then require login
+require_login()
+
+st.title("📊 System Overview")
+st.write("---")
+
+# Get metrics
+try:
+    # Device count
+    device_result = db.execute_query("SELECT COUNT(*) as count FROM devices")
+    device_count = device_result[0]['count'] if device_result else 0
+
+Total lines:       70
+
+Issues check:
+
+✅ Has require_login:
+21:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 2_Devices.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Devices Management Page
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+# Page config FIRST
+st.set_page_config(page_title="Devices", page_icon="🖥️", layout="wide")
+
+from utils.session_handler import require_login, get_current_user
+from utils.db_postgres import db
+
+# Require login
+require_login()
+
+st.title("🖥️ Device Management")
+st.write("---")
+
+try:
+    # Get devices from database
+    devices_query = "SELECT * FROM devices ORDER BY device_id"
+    devices = db.execute_query(devices_query)
+    
+
+Total lines:       75
+
+Issues check:
+
+✅ Has require_login:
+21:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 4_Anomalies.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Anomaly Detection Dashboard
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+# Page config MUST be first Streamlit command
+st.set_page_config(
+    page_title="Anomalies",
+    page_icon="🔍",
+    layout="wide"
+)
+
+from utils.session_handler import require_login
+from utils.db_postgres import db
+
+# Require login
+require_login()
+
+st.title("🔍 Anomaly Detection")
+st.write("---")
+
+st.info("🚧 Anomaly detection module coming soon!")
+
+Total lines:       56
+
+Issues check:
+
+✅ Has require_login:
+25:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 5_Alerts.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Alerts Dashboard
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+# Page config MUST be first Streamlit command
+st.set_page_config(
+    page_title="Alerts",
+    page_icon="🚨",
+    layout="wide"
+)
+
+from utils.session_handler import require_login
+from utils.db_postgres import db
+
+# Require login
+require_login()
+
+st.title("🚨 System Alerts")
+st.write("---")
+
+try:
+
+Total lines:      100
+
+Issues check:
+
+✅ Has require_login:
+25:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 6_Cost_Analysis.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Cost Analysis Dashboard
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+# Page config MUST be first Streamlit command
+st.set_page_config(
+    page_title="Cost Analysis",
+    page_icon="💰",
+    layout="wide"
+)
+
+from utils.session_handler import require_login
+
+# Require login
+require_login()
+
+st.title("💰 Cost Analysis")
+st.write("---")
+
+st.info("🚧 Cost analysis module coming soon!")
+
+
+Total lines:       51
+
+Issues check:
+
+✅ Has require_login:
+24:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 8_Ask_AI.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.groq_analyzer import groq_analyzer
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="Ask AI", page_icon="💬", layout="wide")
+render_user_header()
+
+# Require login
+require_login()
+
+st.title("💬 Ask AI Coach")
+
+st.markdown("""
+Ask questions about your infrastructure, alerts, or DevOps best practices.
+The AI will analyze your system and provide insights.
+""")
+
+# Initialize chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+# Display chat messages
+
+Total lines:       57
+
+Issues check:
+
+✅ Has require_login:
+17:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 11_Admin.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Admin panel for user management and system monitoring
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+# Add project root to path
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import pandas as pd
+from datetime import datetime, timedelta
+from utils.session_handler import require_role
+from utils.ui_helpers import render_user_header
+from utils.user_manager import UserManager
+
+# Page config
+st.set_page_config(page_title="Admin Panel", page_icon="👑", layout="wide")
+
+# Require admin role
+require_role("admin")
+render_user_header()
+
+st.title("👑 Admin Panel")
+st.write("Complete administrative control panel")
+
+# Create tabs
+tab1, tab2, tab3 = st.tabs(["👥 User Management", "📊 System Stats", "📝 Audit Logs"])
+
+Total lines:      177
+
+Issues check:
+
+✅ Has require_login:
+  ❌ MISSING require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 18_Live_Metrics.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+import pandas as pd
+import plotly.graph_objects as go
+from datetime import datetime, timedelta
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="Live Metrics", page_icon="📊", layout="wide")
+
+render_user_header()
+
+# Require login
+require_login()
+
+
+st.title("📊 Live System Metrics")
+st.markdown("Real-time monitoring dashboard with PostgreSQL data")
+
+# Auto-refresh
+auto_refresh = st.checkbox("Auto-refresh (5s)", value=True)
+if auto_refresh:
+
+Total lines:      164
+
+Issues check:
+
+✅ Has require_login:
+22:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 19_Multi_Device_Monitor.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+import pandas as pd
+import plotly.graph_objects as go
+from datetime import datetime
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="Multi-Device Monitor", page_icon="🖥️", layout="wide")
+render_user_header()
+
+# Require login
+require_login()
+
+
+st.title("🖥️ Multi-Device Monitor")
+
+auto_refresh = st.checkbox("Auto-refresh (5s)", value=True)
+if auto_refresh:
+    import time
+    time.sleep(5)
+    st.rerun()
+
+Total lines:       91
+
+Issues check:
+
+✅ Has require_login:
+21:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 20_Analytics.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
+from datetime import datetime, timedelta
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="Analytics", page_icon="📊", layout="wide")
+render_user_header()
+
+# Require login
+require_login()
+
+
+st.title("📊 System Analytics & Insights")
+st.markdown("Advanced analytics across all monitored devices")
+
+# Time range selector
+col1, col2 = st.columns([3, 1])
+with col1:
+
+Total lines:      388
+
+Issues check:
+
+✅ Has require_login:
+22:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 21_Export_Reports.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+import pandas as pd
+from datetime import datetime
+import io
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="Export & Reports", page_icon="📥", layout="wide")
+render_user_header()
+
+# Require login
+require_login()
+
+
+st.title("📥 Export & Reports")
+st.markdown("Download data and generate reports")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# 1. EXPORT ALERTS
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+Total lines:      320
+
+Issues check:
+
+✅ Has require_login:
+21:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 22_Notifications.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+Notification Settings - Email & Alert Configuration
+"""
+
+import streamlit as st
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+st.set_page_config(page_title="Notifications", page_icon="🔔", layout="wide")
+
+from utils.session_handler import require_login, get_current_user
+from utils.db_postgres import db
+
+require_login()
+
+st.title("🔔 Notification Settings")
+st.write("---")
+
+user = get_current_user()
+
+st.subheader("📧 Email Notification Settings")
+
+with st.form("email_settings"):
+    st.write("Configure email notifications for alerts")
+    
+    col1, col2 = st.columns(2)
+
+Total lines:       69
+
+Issues check:
+
+✅ Has require_login:
+18:require_login()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE: 23_AI_Insights.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import streamlit as st
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from utils.groq_analyzer import groq_analyzer
+from utils.db_postgres import db
+from utils.error_handlers import safe_db_query, ensure_data
+from utils.ui_helpers import render_user_header
+from utils.session_handler import require_login, get_current_user
+
+st.set_page_config(page_title="AI Insights", page_icon="🤖", layout="wide")
+render_user_header()
+
+# Require login
+require_login()
+
+
+st.title("🤖 AI Insights & Predictions")
+st.markdown("Powered by Groq AI - Intelligent system analysis and recommendations")
+
+if not groq_analyzer.is_available():
+    st.error("⚠️ Groq API not configured. Set GROQ_API_KEY in .env file")
+    st.stop()
+
+st.success("✅ Groq AI is connected and ready")
+
+
+Total lines:      242
+
+Issues check:
+
+✅ Has require_login:
+19:require_login()
+
+

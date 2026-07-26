@@ -1,0 +1,20 @@
+REAL DATA INTEGRATION PLAN
+===========================
+
+Page 1: 1_overview.py
+- Query: SELECT AVG(cpu_percent), AVG(memory_percent), AVG(disk_percent) FROM metrics WHERE timestamp >= NOW() - INTERVAL '1 hour'
+- Show: Real-time averages from your MacBook
+
+Page 2: 18_Live_Metrics.py  
+- Query: SELECT * FROM metrics JOIN devices USING(device_id) ORDER BY timestamp DESC LIMIT 100
+- Show: Live graph of YOUR CPU/Memory/Disk over time
+
+Page 3: 4_Anomalies.py
+- Query: Calculate stddev, identify values > 2 stddev from mean
+- Show: Real anomalies detected in YOUR metrics
+
+Page 4: 5_Alerts.py
+- Query: SELECT * FROM alerts ORDER BY created_at DESC
+- Show: Your actual alerts from the alerts table
+
+All pages will use YOUR 1,793 real metrics!

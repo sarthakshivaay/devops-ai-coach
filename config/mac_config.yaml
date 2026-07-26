@@ -1,0 +1,46 @@
+platform: macos
+device_name: "Sarthaks-MacBook-Air"
+
+database:
+  type: sqlite
+  path: "./data/metrics_mac.db"
+
+data_collection:
+  enabled: true
+  interval_seconds: 30
+  
+metrics:
+  cpu: true
+  memory: true
+  disk: true
+  network: true
+  processes: true
+  
+processes_to_monitor:
+  - "python"
+  - "node"
+  - "docker"
+  - "code"
+  - "Xcode"
+
+llm:
+  enabled: true
+  provider: "groq"
+  model: "llama-3.1-8b-instant"
+  timeout: 30
+  max_tokens: 500
+
+cost_analysis:
+  cpu_per_hour_usd: 0.05
+  memory_gb_per_hour_usd: 0.01
+  disk_per_gb_per_month_usd: 0.023
+
+gdpr:
+  enabled: true
+  redact_pii: true
+  retention_days: 30
+  sanitize_logs: true
+
+logging:
+  level: "INFO"
+  file: "./data/logs/agent.log"

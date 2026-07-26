@@ -1,0 +1,98 @@
+# Virtual environments
+venv/
+*/venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Databases and local state
+central-server/database/
+central-server/monitoring.db
+backup/database/
+backup/monitoring.db
+data/
+
+# Logs and runtime output
+logs/
+streamlit.log
+
+# Reports and generated analysis
+reports/
+
+# OS / editor junk
+.DS_Store
+*.swp
+
+# Dashboard backups
+dashboard/pages_backup/# Virtual environments
+venv/
+*/venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Databases and local state
+central-server/database/
+central-server/monitoring.db
+backup/database/
+backup/monitoring.db
+data/
+
+# Logs and runtime output
+logs/
+streamlit.log
+
+# Reports and generated analysis
+reports/
+
+# OS / editor junk
+.DS_Store
+*.swp
+
+# Dashboard backups
+dashboard/pages_backup/# Virtual environments
+venv/
+*/venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Databases and local state
+central-server/database/
+central-server/monitoring.db
+backup/database/
+data/
+backup/monitoring.db
+
+# Logs and runtime output
+logs/
+streamlit.log
+
+# Reports and generated analysis
+reports/
+
+# OS / editor junk
+.DS_Store
+*.swp
+
