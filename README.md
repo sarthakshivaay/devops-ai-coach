@@ -4,6 +4,15 @@ DevOps AI Coach is a Python-based monitoring and insights project that combines 
 
 This repository is a **work-in-progress** learning and showcase project. It contains code, scripts, and backups used during development on macOS; some directories (like `dashboard/pages_backup` and local venvs) are intentionally left out via `.gitignore` or kept only for local use.
 
+## Tech stack
+
+- Python (3.9+)
+- FastAPI (backend API)
+- Streamlit (web dashboard)
+- PostgreSQL (metrics and alerts storage)
+- Docker / Docker Compose (optional deployment)
+- Groq LLM (AI insights, via `GROQ_API_KEY` env var)
+
 ## What’s in this repo
 
 - **Agent code (`agent/`)**  
